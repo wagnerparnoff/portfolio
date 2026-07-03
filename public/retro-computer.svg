@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" fill="none">
+  <defs>
+    <linearGradient id="monitorBody" x1="250" y1="24" x2="250" y2="340" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EFE4D2"/>
+      <stop offset="0.6" stop-color="#DFD0BA"/>
+      <stop offset="1" stop-color="#C9B59B"/>
+    </linearGradient>
+    <linearGradient id="monitorInner" x1="250" y1="40" x2="250" y2="314" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6EEDC"/>
+      <stop offset="1" stop-color="#D4C0A4"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="250" y1="56" x2="250" y2="228" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#113941"/>
+      <stop offset="1" stop-color="#07151B"/>
+    </linearGradient>
+    <linearGradient id="stand" x1="250" y1="266" x2="250" y2="350" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D6C2A4"/>
+      <stop offset="1" stop-color="#A88860"/>
+    </linearGradient>
+    <linearGradient id="base" x1="250" y1="306" x2="250" y2="418" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E5D8C4"/>
+      <stop offset="1" stop-color="#BEA98E"/>
+    </linearGradient>
+    <linearGradient id="keyboard" x1="250" y1="402" x2="250" y2="474" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EDE0CC"/>
+      <stop offset="1" stop-color="#CBB89C"/>
+    </linearGradient>
+    <filter id="shadow" x="18" y="14" width="464" height="470" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="18"/>
+      <feGaussianBlur stdDeviation="16"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0 0.06 0 0 0 0.32 0"/>
+      <feBlend in2="BackgroundImageFix" result="effect1_dropShadow_1"/>
+      <feBlend in="SourceGraphic" in2="effect1_dropShadow_1" result="shape"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <path d="M113 32H387C397.493 32 406 40.507 406 51V257C406 267.493 397.493 276 387 276H113C102.507 276 94 267.493 94 257V51C94 40.507 102.507 32 113 32Z" fill="url(#monitorBody)"/>
+    <path d="M123 44H377C385.837 44 393 51.163 393 60V244C393 252.837 385.837 260 377 260H123C114.163 260 107 252.837 107 244V60C107 51.163 114.163 44 123 44Z" fill="url(#monitorInner)"/>
+    <path d="M144 56H356C363.732 56 370 62.268 370 70V214C370 221.732 363.732 228 356 228H144C136.268 228 130 221.732 130 214V70C130 62.268 136.268 56 144 56Z" fill="url(#screen)"/>
+    <path d="M144 56H356C363.732 56 370 62.268 370 70V214C370 221.732 363.732 228 356 228H144C136.268 228 130 221.732 130 214V70C130 62.268 136.268 56 144 56Z" stroke="#25373A" stroke-width="8"/>
+    <ellipse cx="306" cy="88" rx="60" ry="23" fill="white" opacity="0.18"/>
+    <ellipse cx="307" cy="87" rx="44" ry="14" fill="white" opacity="0.12"/>
+
+    <rect x="325" y="244" width="10" height="6" rx="2" fill="#8FE365"/>
+    <rect x="343" y="242" width="12" height="8" rx="1.5" fill="#DFD0BA" stroke="#8F7B60" stroke-width="1.5"/>
+
+    <path d="M220 276H280L294 318H206L220 276Z" fill="#C6AE8E"/>
+    <ellipse cx="250" cy="326" rx="74" ry="14" fill="#A68863"/>
+    <ellipse cx="250" cy="323" rx="80" ry="12" fill="#D2B691"/>
+
+    <path d="M86 316H414C421.732 316 428 322.268 428 330V398C428 405.732 421.732 412 414 412H86C78.268 412 72 405.732 72 398V330C72 322.268 78.268 316 86 316Z" fill="url(#base)"/>
+    <rect x="282" y="344" width="103" height="54" rx="2" fill="#D5C3A8"/>
+    <rect x="292" y="352" width="86" height="20" fill="#E8DBCA"/>
+    <rect x="295" y="360" width="24" height="5" rx="1" fill="#C8B79D"/>
+    <rect x="347" y="360" width="24" height="5" rx="1" fill="#C8B79D"/>
+    <rect x="290" y="377" width="89" height="14" rx="1.5" fill="#D7C7AF"/>
+    <rect x="93" y="340" width="18" height="18" rx="2" fill="#E8DFCD"/>
+    <g opacity="0.75" fill="#685E52">
+      <rect x="124" y="371" width="3" height="38"/>
+      <rect x="132" y="371" width="3" height="38"/>
+      <rect x="140" y="371" width="3" height="38"/>
+      <rect x="148" y="371" width="3" height="38"/>
+      <rect x="156" y="371" width="3" height="38"/>
+      <rect x="164" y="371" width="3" height="38"/>
+      <rect x="172" y="371" width="3" height="38"/>
+      <rect x="180" y="371" width="3" height="38"/>
+      <rect x="188" y="371" width="3" height="38"/>
+      <rect x="196" y="371" width="3" height="38"/>
+    </g>
+
+    <path d="M42 410H458L442 470H58L42 410Z" fill="url(#keyboard)"/>
+    <g>
+      <rect x="58" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="82" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="106" y="422" width="20" height="10" rx="2" fill="#8A8277"/>
+      <rect x="130" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="154" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="178" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="202" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="226" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="250" y="422" width="20" height="10" rx="2" fill="#8A8277"/>
+      <rect x="274" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="298" y="422" width="20" height="10" rx="2" fill="#8A8277"/>
+      <rect x="322" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="346" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="370" y="422" width="20" height="10" rx="2" fill="#8A8277"/>
+      <rect x="394" y="422" width="20" height="10" rx="2" fill="#E7DAC7"/>
+
+      <rect x="70" y="436" width="28" height="10" rx="2" fill="#8A8277"/>
+      <rect x="102" y="436" width="28" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="134" y="436" width="28" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="166" y="436" width="78" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="248" y="436" width="28" height="10" rx="2" fill="#8A8277"/>
+      <rect x="280" y="436" width="28" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="312" y="436" width="28" height="10" rx="2" fill="#8A8277"/>
+      <rect x="344" y="436" width="28" height="10" rx="2" fill="#E7DAC7"/>
+      <rect x="376" y="436" width="28" height="10" rx="2" fill="#E7DAC7"/>
+    </g>
+  </g>
+</svg>

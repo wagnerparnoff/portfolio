@@ -2,10 +2,21 @@ import type { ProjectFilter, WorkspaceNode } from "@/lib/workspace-data";
 
 type SidebarProps = {
   collapsed: boolean;
+  isGitHubView: boolean;
   isProjectsView: boolean;
   selectedNodeId: string;
   folders: Record<string, boolean>;
   projectFilters: string[];
+  githubActivity: {
+    metrics: Array<{
+      label: string;
+      value: string;
+    }>;
+    repositories: Array<{
+      name: string;
+      updatedAt: string;
+    }>;
+  };
   tree: WorkspaceNode[];
   filters: ProjectFilter[];
   onOpenFile: (fileId: string) => void;
@@ -84,10 +95,12 @@ function TreeBranch({
 
 export function Sidebar({
   collapsed,
+  isGitHubView,
   isProjectsView,
   selectedNodeId,
   folders,
   projectFilters,
+  githubActivity,
   tree,
   filters,
   onOpenFile,
@@ -96,6 +109,36 @@ export function Sidebar({
   onToggleProjectFilter,
   workspaceExpanded,
 }: SidebarProps) {
+  if (isGitHubView) {
+    return (
+      <aside className={`sidebar ${collapsed ? "is-collapsed" : ""}`}>
+        <div className="sidebar-header">
+          <span className="sidebar-title">GITHUB</span>
+          <span className="sidebar-action">activity</span>
+        </div>
+
+        <div className="workspace-section">
+          {githubActivity.metrics.map((metric) => (
+            <div className="shortcut-row" key={metric.label}>
+              <span>{metric.value}</span>
+              <span>{metric.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="sidebar-footer">
+          <div className="sidebar-footer-title">RECENT REPOS</div>
+          {githubActivity.repositories.slice(0, 4).map((repo) => (
+            <div className="shortcut-row" key={repo.name}>
+              <span>{repo.updatedAt.slice(5)}</span>
+              <span>{repo.name}</span>
+            </div>
+          ))}
+        </div>
+      </aside>
+    );
+  }
+
   if (isProjectsView) {
     return (
       <aside className={`sidebar ${collapsed ? "is-collapsed" : ""}`}>

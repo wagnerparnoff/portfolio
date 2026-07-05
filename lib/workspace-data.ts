@@ -41,6 +41,37 @@ export type ProjectCard = {
   corner: string;
 };
 
+export type GitHubRepoActivity = {
+  name: string;
+  url: string;
+  updatedAt: string;
+  description: string;
+};
+
+export type GitHubPullRequestActivity = {
+  title: string;
+  repo: string;
+  url: string;
+  updatedAt: string;
+  state: string;
+};
+
+export type GitHubIssueActivity = {
+  title: string;
+  repo: string;
+  url: string;
+  updatedAt: string;
+  state: string;
+};
+
+export type GitHubDiscussionActivity = {
+  title: string;
+  repo: string;
+  url: string;
+  updatedAt: string;
+  type: string;
+};
+
 export const workspaceTree: WorkspaceNode[] = [
   {
     type: "folder",
@@ -290,6 +321,128 @@ export const projectShowcase: {
       corner: "V",
     },
   ],
+};
+
+export const githubActivity = {
+  profile: {
+    username: "wagnerparnoff",
+    profileUrl: "https://github.com/wagnerparnoff",
+    headline: "Public GitHub snapshot with repos, merged PRs, authored issues and discussions.",
+  },
+  metrics: [
+    { label: "Public repos", value: "7" },
+    { label: "Merged PRs", value: "24" },
+    { label: "Issues opened", value: "45" },
+    { label: "Discussion threads", value: "1" },
+  ],
+  repositories: [
+    {
+      name: "portfolio",
+      url: "https://github.com/wagnerparnoff/portfolio",
+      updatedAt: "2026-07-05",
+      description: "Current portfolio workspace, updated daily.",
+    },
+    {
+      name: "heroes-factory",
+      url: "https://github.com/wagnerparnoff/heroes-factory",
+      updatedAt: "2026-07-03",
+      description: "Full stack hero management app with intense PR flow.",
+    },
+    {
+      name: "video-stream",
+      url: "https://github.com/wagnerparnoff/video-stream",
+      updatedAt: "2026-06-18",
+      description: "Streaming-focused experiments and interface work.",
+    },
+    {
+      name: "tv-catalog",
+      url: "https://github.com/wagnerparnoff/tv-catalog",
+      updatedAt: "2026-06-10",
+      description: "TV catalog project optimized for remote navigation.",
+    },
+    {
+      name: "nodebase",
+      url: "https://github.com/wagnerparnoff/nodebase",
+      updatedAt: "2026-05-14",
+      description: "Node.js backend base for fast project setup.",
+    },
+  ] satisfies GitHubRepoActivity[],
+  pullRequests: [
+    {
+      title: "Portfolio",
+      repo: "is-a-dev/register",
+      url: "https://github.com/is-a-dev/register/pull/42543",
+      updatedAt: "2026-07-04",
+      state: "merged",
+    },
+    {
+      title: "feat(frontend): Adicionano ações de exclusão/ativação com modais",
+      repo: "wagnerparnoff/heroes-factory",
+      url: "https://github.com/wagnerparnoff/heroes-factory/pull/16",
+      updatedAt: "2026-07-03",
+      state: "merged",
+    },
+    {
+      title: "feat(frontend): Adicionar modal de criação de herói com formulário",
+      repo: "wagnerparnoff/heroes-factory",
+      url: "https://github.com/wagnerparnoff/heroes-factory/pull/15",
+      updatedAt: "2026-07-03",
+      state: "merged",
+    },
+    {
+      title: "fix/consertando nomes de props omitidas em create",
+      repo: "wagnerparnoff/heroes-factory",
+      url: "https://github.com/wagnerparnoff/heroes-factory/pull/14",
+      updatedAt: "2026-07-03",
+      state: "merged",
+    },
+    {
+      title: "feat(frontend): adicionar busca com debounce por nome e apelido",
+      repo: "wagnerparnoff/heroes-factory",
+      url: "https://github.com/wagnerparnoff/heroes-factory/pull/13",
+      updatedAt: "2026-07-03",
+      state: "merged",
+    },
+  ] satisfies GitHubPullRequestActivity[],
+  issues: [
+    {
+      title: "Layouts",
+      repo: "Projetos-AGES-Arquivado/mase",
+      url: "https://github.com/Projetos-AGES-Arquivado/mase/issues/30",
+      updatedAt: "2019-06-19",
+      state: "closed",
+    },
+    {
+      title: "(US2)Criar tela de cadastro/funcionário defesa civil",
+      repo: "Projetos-AGES-Arquivado/mase",
+      url: "https://github.com/Projetos-AGES-Arquivado/mase/issues/27",
+      updatedAt: "2019-06-08",
+      state: "open",
+    },
+    {
+      title: "(US1)Criar tela de cadastro user",
+      repo: "Projetos-AGES-Arquivado/mase-frontend",
+      url: "https://github.com/Projetos-AGES-Arquivado/mase-frontend/issues/4",
+      updatedAt: "2019-06-01",
+      state: "open",
+    },
+    {
+      title: "Criar tela de cadastro de abrigos",
+      repo: "Projetos-AGES-Arquivado/mase-frontend",
+      url: "https://github.com/Projetos-AGES-Arquivado/mase-frontend/issues/9",
+      updatedAt: "2019-05-25",
+      state: "open",
+    },
+  ] satisfies GitHubIssueActivity[],
+  discussions: [
+    {
+      title: "Breadcrumbs in Custom Page",
+      repo: "vtex-apps/store-discussion",
+      url: "https://github.com/vtex-apps/store-discussion/issues/483",
+      updatedAt: "2024-03-14",
+      type: "comment",
+    },
+  ] satisfies GitHubDiscussionActivity[],
 };
 
 export const tabPresentation: Record<string, string> = {

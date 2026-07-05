@@ -5,6 +5,7 @@ import { listFiles } from "@/lib/editor-utils";
 import {
   defaultProjectFilters,
   flattenedFiles,
+  githubActivity,
   initialTabs,
   projectShowcase,
   tabPresentation,
@@ -38,6 +39,7 @@ const initialTerminalEntries: TerminalEntry[] = [
 ];
 
 export function PortfolioIde() {
+  const [activeSidebarView, setActiveSidebarView] = useState<"explorer" | "source">("explorer");
   const [activeFileId, setActiveFileId] = useState("about.md");
   const [openTabs, setOpenTabs] = useState<string[]>(initialTabs);
   const [selectedNodeId, setSelectedNodeId] = useState("about.md");
@@ -70,6 +72,7 @@ export function PortfolioIde() {
 
   const isAboutView = activeFile.id === "about.md";
   const isProjectsView = activeFile.id === "projects.json";
+  const isGitHubView = activeSidebarView === "source";
 
   const visibleProjects = useMemo(() => {
     if (!projectFilters.length) {
@@ -92,6 +95,12 @@ export function PortfolioIde() {
       return file.name.toLowerCase().includes(query) || file.path.toLowerCase().includes(query);
     });
   }, [quickOpenQuery]);
+
+  function openQuickSearch() {
+    setQuickOpenVisible(true);
+    setQuickOpenQuery("");
+    setQuickOpenIndex(0);
+  }
 
   const projectFilterLabel = useMemo(() => {
     if (!projectFilters.length) {
@@ -116,14 +125,13 @@ export function PortfolioIde() {
 
       if (modifier && event.key.toLowerCase() === "p") {
         event.preventDefault();
-        setQuickOpenVisible(true);
-        setQuickOpenQuery("");
-        setQuickOpenIndex(0);
+        openQuickSearch();
         return;
       }
 
       if (modifier && event.key.toLowerCase() === "b") {
         event.preventDefault();
+        setActiveSidebarView("explorer");
         setSidebarCollapsed((current) => !current);
         return;
       }
@@ -152,6 +160,7 @@ export function PortfolioIde() {
 
       if (modifier && event.key === "1") {
         event.preventDefault();
+        setActiveSidebarView("explorer");
         setSidebarCollapsed(false);
         return;
       }
@@ -221,6 +230,7 @@ export function PortfolioIde() {
     }
 
     setActiveFileId(fileId);
+    setActiveSidebarView("explorer");
     setSelectedNodeId(fileId);
     setOpenTabs((currentTabs) => (currentTabs.includes(fileId) ? currentTabs : [...currentTabs, fileId]));
     setQuickOpenVisible(false);
@@ -404,8 +414,10 @@ export function PortfolioIde() {
     document.body.classList.add("is-resizing-terminal");
   }
 
-  const showTerminal = terminalVisible && !isProjectsView && !isAboutView;
-  const statusPosition = isProjectsView
+  const showTerminal = terminalVisible && !isProjectsView && !isAboutView && !isGitHubView;
+  const statusPosition = isGitHubView
+    ? `Repos ${githubActivity.metrics[0]?.value ?? "0"}, PRs ${githubActivity.metrics[1]?.value ?? "0"}`
+    : isProjectsView
     ? `Cards ${visibleProjects.length}, Filters ${projectFilters.length}`
     : isAboutView
       ? "Interactive hero ready"
@@ -429,11 +441,24 @@ export function PortfolioIde() {
         </header>
 
         <main className="ide-layout">
-          <ActivityBar onFocusExplorer={() => setSidebarCollapsed(false)} />
+          <ActivityBar
+            activeItem={quickOpenVisible ? "search" : activeSidebarView}
+            onFocusExplorer={() => {
+              setActiveSidebarView("explorer");
+              setSidebarCollapsed(false);
+            }}
+            onOpenSearch={openQuickSearch}
+            onOpenSource={() => {
+              setActiveSidebarView("source");
+              setSidebarCollapsed(false);
+            }}
+          />
           <Sidebar
             collapsed={sidebarCollapsed}
             filters={projectShowcase.filters}
             folders={folders}
+            githubActivity={githubActivity}
+            isGitHubView={isGitHubView}
             isProjectsView={isProjectsView}
             onOpenFile={openFile}
             onToggleFolder={toggleFolder}
@@ -465,11 +490,16 @@ export function PortfolioIde() {
             <EditorPane
               activeFile={activeFile}
               filterLabel={projectFilterLabel}
+              githubActivity={githubActivity}
               isAboutView={isAboutView}
+              isGitHubView={isGitHubView}
               isProjectsView={isProjectsView}
-              onFocusExplorer={() => setSidebarCollapsed(false)}
+              onFocusExplorer={() => {
+                setActiveSidebarView("explorer");
+                setSidebarCollapsed(false);
+              }}
               onFocusTerminal={() => {
-                if (!isProjectsView && !isAboutView) {
+                if (!isProjectsView && !isAboutView && !isGitHubView) {
                   setTerminalVisible(true);
                   window.setTimeout(() => terminalInputRef.current?.focus(), 0);
                 }
@@ -500,7 +530,7 @@ export function PortfolioIde() {
         </main>
 
         <StatusBar
-          fileType={getStatusFileType(activeFile, isProjectsView, isAboutView)}
+          fileType={getStatusFileType(activeFile, isProjectsView, isAboutView, isGitHubView)}
           position={statusPosition}
         />
       </div>

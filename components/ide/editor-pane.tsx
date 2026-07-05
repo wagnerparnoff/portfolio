@@ -1,14 +1,54 @@
 import { getFileTypeLabel, highlightLine } from "@/lib/editor-utils";
 import type { ProjectCard, WorkspaceFile } from "@/lib/workspace-data";
 import { AboutView } from "./about-view";
+import { GitHubView } from "./github-view";
 import { ProjectsView } from "./projects-view";
 
 type EditorPaneProps = {
   activeFile: WorkspaceFile;
   isAboutView: boolean;
+  isGitHubView: boolean;
   isProjectsView: boolean;
   filterLabel: string;
   visibleProjects: ProjectCard[];
+  githubActivity: {
+    profile: {
+      username: string;
+      profileUrl: string;
+      headline: string;
+    };
+    metrics: Array<{
+      label: string;
+      value: string;
+    }>;
+    repositories: Array<{
+      name: string;
+      url: string;
+      updatedAt: string;
+      description: string;
+    }>;
+    pullRequests: Array<{
+      title: string;
+      repo: string;
+      url: string;
+      updatedAt: string;
+      state: string;
+    }>;
+    issues: Array<{
+      title: string;
+      repo: string;
+      url: string;
+      updatedAt: string;
+      state: string;
+    }>;
+    discussions: Array<{
+      title: string;
+      repo: string;
+      url: string;
+      updatedAt: string;
+      type: string;
+    }>;
+  };
   onFocusExplorer: () => void;
   onFocusTerminal: () => void;
   onOpenContact: () => void;
@@ -18,23 +58,27 @@ type EditorPaneProps = {
 export function EditorPane({
   activeFile,
   isAboutView,
+  isGitHubView,
   isProjectsView,
   filterLabel,
   visibleProjects,
+  githubActivity,
   onFocusExplorer,
   onFocusTerminal,
   onOpenContact,
   onOpenProjects,
 }: EditorPaneProps) {
   const lines = activeFile.content.split("\n");
-  const isCustomView = isProjectsView || isAboutView;
+  const isCustomView = isProjectsView || isAboutView || isGitHubView;
 
   return (
     <div className={`editor-region ${isCustomView ? "is-project-view" : ""}`}>
       <section className="editor-pane">
         <div className="editor-toolbar">
           <div className="breadcrumb">
-            {isProjectsView
+            {isGitHubView
+              ? "portfolio / github / activity"
+              : isProjectsView
               ? "portfolio / _projects"
               : isAboutView
                 ? "portfolio / _hello"
@@ -87,6 +131,19 @@ export function EditorPane({
               />
             </div>
           )}
+
+          {isGitHubView && (
+            <div className="custom-view">
+              <GitHubView
+                discussions={githubActivity.discussions}
+                issues={githubActivity.issues}
+                metrics={githubActivity.metrics}
+                profile={githubActivity.profile}
+                pullRequests={githubActivity.pullRequests}
+                repositories={githubActivity.repositories}
+              />
+            </div>
+          )}
         </div>
       </section>
 
@@ -100,7 +157,16 @@ export function EditorPane({
   );
 }
 
-export function getStatusFileType(activeFile: WorkspaceFile, isProjectsView: boolean, isAboutView: boolean) {
+export function getStatusFileType(
+  activeFile: WorkspaceFile,
+  isProjectsView: boolean,
+  isAboutView: boolean,
+  isGitHubView: boolean,
+) {
+  if (isGitHubView) {
+    return "GitHub View";
+  }
+
   if (isAboutView) {
     return "About View";
   }

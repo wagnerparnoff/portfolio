@@ -161,7 +161,7 @@ export function AboutView({ onOpenProjects, onOpenContact }: AboutViewProps) {
             } as CSSProperties
           }
         >
-          {">"} Senior Full Stack Engineer
+          {">"} Full Stack Engineer
         </div>
 
         <div className="about-copy-code">

@@ -26,13 +26,6 @@ export function highlightLine(line: string, language: FileLanguage): string {
     return safe;
   }
 
-  if (language === "YAML") {
-    safe = safe
-      .replace(/^([a-zA-Z-]+:)/g, '<span class="token-key">$1</span>')
-      .replace(/^(\s*-\s.*)$/g, '<span class="token-accent">$1</span>');
-    return safe;
-  }
-
   if (language === "TypeScript") {
     safe = safe
       .replace(/\b(type|export|const|string)\b/g, '<span class="token-key">$1</span>')
@@ -57,7 +50,6 @@ export function getFileTypeLabel(language: FileLanguage): string {
   const labels: Record<FileLanguage, string> = {
     Markdown: "Markdown",
     JSON: "JSON",
-    YAML: "YAML",
     TypeScript: "TypeScript",
     Shell: "Shell",
     "Plain Text": "Text",

@@ -43,12 +43,6 @@ export function TerminalPanel({
         <button className="terminal-tab is-active" type="button">
           TERMINAL
         </button>
-        <button className="terminal-tab" type="button">
-          PROBLEMS
-        </button>
-        <button className="terminal-tab" type="button">
-          OUTPUT
-        </button>
       </div>
 
       <div className="terminal-body" aria-live="polite" ref={terminalBodyRef}>

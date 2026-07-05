@@ -2,7 +2,6 @@ export type FileLanguage =
   | "Markdown"
   | "TypeScript"
   | "JSON"
-  | "YAML"
   | "Shell"
   | "Plain Text";
 
@@ -186,40 +185,6 @@ export const principles = [
   ]
 }`,
       },
-      {
-        type: "file",
-        id: "skills.yml",
-        name: "skills.yml",
-        path: "src/skills.yml",
-        language: "YAML",
-        content: `core:
-  - TypeScript
-  - JavaScript
-  - React
-  - Next.js
-  - Node.js
-  - Python
-
-data:
-  - PostgreSQL
-  - MySQL
-  - Redis
-  - Elasticsearch
-
-platform:
-  - Docker
-  - CI/CD
-  - GitHub Actions
-  - Terraform
-  - AWS
-
-engineering:
-  - System Design
-  - Observability
-  - Code Review
-  - Performance
-  - Mentoring`,
-      },
     ],
   },
   {
@@ -246,7 +211,7 @@ echo "availability: aberto para projetos de alto impacto"`,
         name: "shortcuts.txt",
         path: "contact/shortcuts.txt",
         language: "Plain Text",
-        content: `ATALHOS DISPONIVEIS
+        content: `Available shortcuts
 
 Ctrl + P ........ Quick Open
 Ctrl + B ........ Alterna Explorer
@@ -451,7 +416,6 @@ export const tabPresentation: Record<string, string> = {
   "projects.json": "_projects",
   "contact.sh": "_contact-me",
   "shortcuts.txt": "_shortcuts",
-  "skills.yml": "_skills",
 };
 
 export const initialTabs = ["about.md", "projects.json", "experience.ts"];

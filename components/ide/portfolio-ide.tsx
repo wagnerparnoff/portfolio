@@ -425,7 +425,7 @@ export function PortfolioIde() {
             <span className="workspace-separator">/</span>
             <span className="workspace-branch">main</span>
           </div>
-          <div className="command-center">Senior Developer Workspace</div>
+          <div className="command-center">Dev Workspace</div>
         </header>
 
         <main className="ide-layout">

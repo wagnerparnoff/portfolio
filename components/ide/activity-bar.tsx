@@ -24,9 +24,6 @@ export function ActivityBar({ onFocusExplorer }: ActivityBarProps) {
         </button>
       ))}
       <div className="activity-spacer" />
-      <button className="activity-button profile-button" title="Profile" type="button">
-        WP
-      </button>
     </aside>
   );
 }

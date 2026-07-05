@@ -613,7 +613,6 @@ button {
   display: grid;
   gap: 12px;
   align-content: center;
-  max-width: 500px;
 }
 
 .about-copy-intro {
@@ -626,7 +625,6 @@ button {
   margin: 0;
   color: #eef3ff;
   font-size: clamp(3.6rem, 6vw, 5.6rem);
-  line-height: 0.96;
   font-weight: 500;
 }
 
@@ -648,9 +646,38 @@ button {
   color: #5e6cff;
 }
 
+.typewriter-line {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  will-change: clip-path;
+  animation: typewriter-reveal var(--type-duration, 1.2s) steps(var(--type-steps, 24))
+    var(--type-delay, 0s) forwards;
+}
+
 .about-machine-wrap {
   display: grid;
   place-items: center start;
+}
+
+@keyframes typewriter-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typewriter-line {
+    clip-path: inset(0 0 0 0);
+    animation: none;
+  }
 }
 
 .retro-machine {

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 type AboutViewProps = {
   onOpenProjects: () => void;
@@ -127,14 +127,78 @@ export function AboutView({ onOpenProjects, onOpenContact }: AboutViewProps) {
   return (
     <section className="about-view">
       <div className="about-copy">
-        <div className="about-copy-intro">Oi. Eu sou</div>
-        <h1 className="about-copy-title">Wagner Parnoff</h1>
-        <div className="about-copy-role">{">"} Senior Full Stack Engineer</div>
+        <div
+          className="about-copy-intro typewriter-line"
+          style={
+            {
+              "--type-delay": "0.2s",
+              "--type-duration": "0.8s",
+              "--type-steps": 10,
+            } as CSSProperties
+          }
+        >
+          Hello, i'm
+        </div>
+        <h1
+          className="about-copy-title typewriter-line"
+          style={
+            {
+              "--type-delay": "1.1s",
+              "--type-duration": "1.5s",
+              "--type-steps": 15,
+            } as CSSProperties
+          }
+        >
+          Wagner Parnoff
+        </h1>
+        <div
+          className="about-copy-role typewriter-line"
+          style={
+            {
+              "--type-delay": "2.8s",
+              "--type-duration": "1.3s",
+              "--type-steps": 27,
+            } as CSSProperties
+          }
+        >
+          {">"} Senior Full Stack Engineer
+        </div>
 
         <div className="about-copy-code">
-          <div>// explore the workspace to continue</div>
-          <div>// use the retro terminal to open projects or contact</div>
-          <div>
+          <div
+            className="typewriter-line"
+            style={
+              {
+                "--type-delay": "4.3s",
+                "--type-duration": "1.4s",
+                "--type-steps": 35,
+              } as CSSProperties
+            }
+          >
+            // explore the workspace to continue
+          </div>
+          <div
+            className="typewriter-line"
+            style={
+              {
+                "--type-delay": "5.8s",
+                "--type-duration": "2s",
+                "--type-steps": 50,
+              } as CSSProperties
+            }
+          >
+            // use the retro terminal to open projects or contact
+          </div>
+          <div
+            className="typewriter-line"
+            style={
+              {
+                "--type-delay": "7.9s",
+                "--type-duration": "2s",
+                "--type-steps": 58,
+              } as CSSProperties
+            }
+          >
             const <span>githubLink</span> = "https://github.com/wagnerparnoff"
           </div>
         </div>

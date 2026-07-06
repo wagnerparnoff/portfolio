@@ -1,16 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 import { listFiles } from "@/lib/editor-utils";
 import {
-  defaultProjectFilters,
+  emptyGitHubProjectsResponse,
+  type GitHubProjectsResponse,
+} from "@/lib/github-project-types";
+import {
   flattenedFiles,
-  githubActivity,
   initialTabs,
-  projectShowcase,
   tabPresentation,
   workspaceTree,
-  type WorkspaceFile,
 } from "@/lib/workspace-data";
 import { ActivityBar } from "./activity-bar";
 import { EditorPane, getStatusFileType } from "./editor-pane";
@@ -38,8 +45,9 @@ const initialTerminalEntries: TerminalEntry[] = [
   },
 ];
 
+const PROJECTS_CACHE_KEY = "portfolio.github-projects.cache";
+
 export function PortfolioIde() {
-  const [activeSidebarView, setActiveSidebarView] = useState<"explorer" | "source">("explorer");
   const [activeFileId, setActiveFileId] = useState("about.md");
   const [openTabs, setOpenTabs] = useState<string[]>(initialTabs);
   const [selectedNodeId, setSelectedNodeId] = useState("about.md");
@@ -54,7 +62,9 @@ export function PortfolioIde() {
   const [terminalHistory, setTerminalHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [terminalEntries, setTerminalEntries] = useState<TerminalEntry[]>(initialTerminalEntries);
-  const [projectFilters, setProjectFilters] = useState<string[]>(defaultProjectFilters);
+  const [projectFilters, setProjectFilters] = useState<string[]>([]);
+  const [projectsData, setProjectsData] = useState<GitHubProjectsResponse>(emptyGitHubProjectsResponse);
+  const [projectsLoading, setProjectsLoading] = useState(true);
   const [folders, setFolders] = useState<Record<string, boolean>>({
     src: true,
     contact: true,
@@ -72,17 +82,16 @@ export function PortfolioIde() {
 
   const isAboutView = activeFile.id === "about.md";
   const isProjectsView = activeFile.id === "projects.json";
-  const isGitHubView = activeSidebarView === "source";
 
   const visibleProjects = useMemo(() => {
     if (!projectFilters.length) {
-      return projectShowcase.projects;
+      return projectsData.projects;
     }
 
-    return projectShowcase.projects.filter((project) =>
+    return projectsData.projects.filter((project) =>
       project.stacks.some((stack) => projectFilters.includes(stack)),
     );
-  }, [projectFilters]);
+  }, [projectFilters, projectsData.projects]);
 
   const quickOpenMatches = useMemo(() => {
     const query = quickOpenQuery.trim().toLowerCase();
@@ -104,14 +113,89 @@ export function PortfolioIde() {
 
   const projectFilterLabel = useMemo(() => {
     if (!projectFilters.length) {
-      return "All stacks";
+      return "Todos";
     }
 
     return projectFilters
-      .map((filterId) => projectShowcase.filters.find((filter) => filter.id === filterId)?.label)
+      .map((filterId) => projectsData.filters.find((filter) => filter.id === filterId)?.label)
       .filter(Boolean)
       .join("; ");
-  }, [projectFilters]);
+  }, [projectFilters, projectsData.filters]);
+
+  const loadGitHubProjects = useCallback(async () => {
+    setProjectsLoading(true);
+
+    try {
+      const response = await fetch("/api/github/projects", {
+        headers: {
+          Accept: "application/json",
+        },
+      });
+      const payload = (await response.json()) as GitHubProjectsResponse;
+
+      if (payload.status === "ready") {
+        setProjectsData(payload);
+        window.localStorage.setItem(PROJECTS_CACHE_KEY, JSON.stringify(payload));
+        return;
+      }
+
+      const cachedProjects = window.localStorage.getItem(PROJECTS_CACHE_KEY);
+
+      if (cachedProjects) {
+        const cachedPayload = JSON.parse(cachedProjects) as GitHubProjectsResponse;
+        setProjectsData({
+          ...cachedPayload,
+          status: payload.status,
+          message: payload.message,
+          rateLimit: payload.rateLimit,
+        });
+        return;
+      }
+
+      setProjectsData(payload);
+    } catch {
+      const cachedProjects = window.localStorage.getItem(PROJECTS_CACHE_KEY);
+
+      if (cachedProjects) {
+        const cachedPayload = JSON.parse(cachedProjects) as GitHubProjectsResponse;
+        setProjectsData({
+          ...cachedPayload,
+          status: "error",
+          message: "Falha ao sincronizar com o GitHub. Exibindo cache local.",
+        });
+      } else {
+        setProjectsData({
+          ...emptyGitHubProjectsResponse,
+          status: "error",
+          message: "Falha ao sincronizar com o GitHub.",
+        });
+      }
+    } finally {
+      setProjectsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const cachedProjects = window.localStorage.getItem(PROJECTS_CACHE_KEY);
+
+    if (cachedProjects) {
+      try {
+        const cachedPayload = JSON.parse(cachedProjects) as GitHubProjectsResponse;
+        setProjectsData(cachedPayload);
+        setProjectsLoading(false);
+      } catch {
+        window.localStorage.removeItem(PROJECTS_CACHE_KEY);
+      }
+    }
+
+    void loadGitHubProjects();
+  }, [loadGitHubProjects]);
+
+  useEffect(() => {
+    setProjectFilters((currentFilters) =>
+      currentFilters.filter((filterId) => projectsData.filters.some((filter) => filter.id === filterId)),
+    );
+  }, [projectsData.filters]);
 
   useEffect(() => {
     if (quickOpenIndex >= quickOpenMatches.length) {
@@ -131,7 +215,6 @@ export function PortfolioIde() {
 
       if (modifier && event.key.toLowerCase() === "b") {
         event.preventDefault();
-        setActiveSidebarView("explorer");
         setSidebarCollapsed((current) => !current);
         return;
       }
@@ -160,14 +243,13 @@ export function PortfolioIde() {
 
       if (modifier && event.key === "1") {
         event.preventDefault();
-        setActiveSidebarView("explorer");
         setSidebarCollapsed(false);
         return;
       }
 
       if (modifier && event.key === "3") {
         event.preventDefault();
-          if (!isProjectsView && !isAboutView) {
+        if (!isProjectsView && !isAboutView) {
           setTerminalVisible(true);
           window.setTimeout(() => terminalInputRef.current?.focus(), 0);
         }
@@ -230,7 +312,6 @@ export function PortfolioIde() {
     }
 
     setActiveFileId(fileId);
-    setActiveSidebarView("explorer");
     setSelectedNodeId(fileId);
     setOpenTabs((currentTabs) => (currentTabs.includes(fileId) ? currentTabs : [...currentTabs, fileId]));
     setQuickOpenVisible(false);
@@ -391,6 +472,11 @@ export function PortfolioIde() {
   }
 
   function toggleProjectFilter(filterId: string) {
+    if (filterId === "all") {
+      setProjectFilters([]);
+      return;
+    }
+
     setProjectFilters((current) =>
       current.includes(filterId) ? current.filter((entry) => entry !== filterId) : [...current, filterId],
     );
@@ -414,11 +500,9 @@ export function PortfolioIde() {
     document.body.classList.add("is-resizing-terminal");
   }
 
-  const showTerminal = terminalVisible && !isProjectsView && !isAboutView && !isGitHubView;
-  const statusPosition = isGitHubView
-    ? `Repos ${githubActivity.metrics[0]?.value ?? "0"}, PRs ${githubActivity.metrics[1]?.value ?? "0"}`
-    : isProjectsView
-    ? `Cards ${visibleProjects.length}, Filters ${projectFilters.length}`
+  const showTerminal = terminalVisible && !isProjectsView && !isAboutView;
+  const statusPosition = isProjectsView
+    ? `Cards ${visibleProjects.length}, Filters ${projectFilters.length || 1}`
     : isAboutView
       ? "Interactive hero ready"
       : `Ln 1, Col ${Math.min(1, activeFile.content.length + 1)}`;
@@ -442,23 +526,14 @@ export function PortfolioIde() {
 
         <main className="ide-layout">
           <ActivityBar
-            activeItem={quickOpenVisible ? "search" : activeSidebarView}
-            onFocusExplorer={() => {
-              setActiveSidebarView("explorer");
-              setSidebarCollapsed(false);
-            }}
+            activeItem={quickOpenVisible ? "search" : "explorer"}
+            onFocusExplorer={() => setSidebarCollapsed(false)}
             onOpenSearch={openQuickSearch}
-            onOpenSource={() => {
-              setActiveSidebarView("source");
-              setSidebarCollapsed(false);
-            }}
           />
           <Sidebar
             collapsed={sidebarCollapsed}
-            filters={projectShowcase.filters}
+            filters={projectsData.filters}
             folders={folders}
-            githubActivity={githubActivity}
-            isGitHubView={isGitHubView}
             isProjectsView={isProjectsView}
             onOpenFile={openFile}
             onToggleFolder={toggleFolder}
@@ -489,23 +564,30 @@ export function PortfolioIde() {
 
             <EditorPane
               activeFile={activeFile}
+              activeProjectFilters={projectFilters}
               filterLabel={projectFilterLabel}
-              githubActivity={githubActivity}
               isAboutView={isAboutView}
-              isGitHubView={isGitHubView}
               isProjectsView={isProjectsView}
+              projectFilters={projectsData.filters}
+              projectMessage={projectsData.message}
+              projectRateLimit={projectsData.rateLimit}
+              projectStatus={projectsData.status}
+              projectsLoading={projectsLoading}
+              projectsSyncedAt={projectsData.syncedAt}
+              projectsUsername={projectsData.username}
               onFocusExplorer={() => {
-                setActiveSidebarView("explorer");
                 setSidebarCollapsed(false);
               }}
               onFocusTerminal={() => {
-                if (!isProjectsView && !isAboutView && !isGitHubView) {
+                if (!isProjectsView && !isAboutView) {
                   setTerminalVisible(true);
                   window.setTimeout(() => terminalInputRef.current?.focus(), 0);
                 }
               }}
               onOpenContact={() => openFile("contact.sh")}
               onOpenProjects={() => openFile("projects.json")}
+              onRetryProjects={loadGitHubProjects}
+              onToggleProjectFilter={toggleProjectFilter}
               visibleProjects={visibleProjects}
             />
 
@@ -530,7 +612,7 @@ export function PortfolioIde() {
         </main>
 
         <StatusBar
-          fileType={getStatusFileType(activeFile, isProjectsView, isAboutView, isGitHubView)}
+          fileType={getStatusFileType(activeFile, isProjectsView, isAboutView)}
           position={statusPosition}
         />
       </div>

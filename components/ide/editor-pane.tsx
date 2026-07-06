@@ -1,84 +1,66 @@
 import { getFileTypeLabel, highlightLine } from "@/lib/editor-utils";
-import type { ProjectCard, WorkspaceFile } from "@/lib/workspace-data";
+import type {
+  GitHubProjectCard,
+  GitHubProjectFilter,
+  GitHubProjectsRateLimit,
+  GitHubProjectsStatus,
+} from "@/lib/github-project-types";
+import type { WorkspaceFile } from "@/lib/workspace-data";
 import { AboutView } from "./about-view";
-import { GitHubView } from "./github-view";
 import { ProjectsView } from "./projects-view";
 
 type EditorPaneProps = {
   activeFile: WorkspaceFile;
+  activeProjectFilters: string[];
+  projectFilters: GitHubProjectFilter[];
+  projectMessage?: string;
+  projectRateLimit?: GitHubProjectsRateLimit;
+  projectStatus: GitHubProjectsStatus;
+  projectsLoading: boolean;
+  projectsSyncedAt: string;
+  projectsUsername: string;
   isAboutView: boolean;
-  isGitHubView: boolean;
   isProjectsView: boolean;
   filterLabel: string;
-  visibleProjects: ProjectCard[];
-  githubActivity: {
-    profile: {
-      username: string;
-      profileUrl: string;
-      headline: string;
-    };
-    metrics: Array<{
-      label: string;
-      value: string;
-    }>;
-    repositories: Array<{
-      name: string;
-      url: string;
-      updatedAt: string;
-      description: string;
-    }>;
-    pullRequests: Array<{
-      title: string;
-      repo: string;
-      url: string;
-      updatedAt: string;
-      state: string;
-    }>;
-    issues: Array<{
-      title: string;
-      repo: string;
-      url: string;
-      updatedAt: string;
-      state: string;
-    }>;
-    discussions: Array<{
-      title: string;
-      repo: string;
-      url: string;
-      updatedAt: string;
-      type: string;
-    }>;
-  };
+  visibleProjects: GitHubProjectCard[];
   onFocusExplorer: () => void;
   onFocusTerminal: () => void;
   onOpenContact: () => void;
   onOpenProjects: () => void;
+  onRetryProjects: () => void;
+  onToggleProjectFilter: (filterId: string) => void;
 };
 
 export function EditorPane({
   activeFile,
+  activeProjectFilters,
+  projectFilters,
+  projectMessage,
+  projectRateLimit,
+  projectStatus,
+  projectsLoading,
+  projectsSyncedAt,
+  projectsUsername,
   isAboutView,
-  isGitHubView,
   isProjectsView,
   filterLabel,
   visibleProjects,
-  githubActivity,
   onFocusExplorer,
   onFocusTerminal,
   onOpenContact,
   onOpenProjects,
+  onRetryProjects,
+  onToggleProjectFilter,
 }: EditorPaneProps) {
   const lines = activeFile.content.split("\n");
-  const isCustomView = isProjectsView || isAboutView || isGitHubView;
+  const isCustomView = isProjectsView || isAboutView;
 
   return (
     <div className={`editor-region ${isCustomView ? "is-project-view" : ""}`}>
       <section className="editor-pane">
         <div className="editor-toolbar">
           <div className="breadcrumb">
-            {isGitHubView
-              ? "portfolio / github / activity"
-              : isProjectsView
+            {isProjectsView
               ? "portfolio / _projects"
               : isAboutView
                 ? "portfolio / _hello"
@@ -125,22 +107,18 @@ export function EditorPane({
           {isProjectsView && (
             <div className="custom-view">
               <ProjectsView
+                activeFilters={activeProjectFilters}
+                filters={projectFilters}
                 filterLabel={filterLabel}
-                onOpenContact={onOpenContact}
+                isLoading={projectsLoading}
+                message={projectMessage}
+                onRetry={onRetryProjects}
+                onToggleFilter={onToggleProjectFilter}
                 projects={visibleProjects}
-              />
-            </div>
-          )}
-
-          {isGitHubView && (
-            <div className="custom-view">
-              <GitHubView
-                discussions={githubActivity.discussions}
-                issues={githubActivity.issues}
-                metrics={githubActivity.metrics}
-                profile={githubActivity.profile}
-                pullRequests={githubActivity.pullRequests}
-                repositories={githubActivity.repositories}
+                rateLimit={projectRateLimit}
+                status={projectStatus}
+                syncedAt={projectsSyncedAt}
+                username={projectsUsername}
               />
             </div>
           )}
@@ -161,12 +139,7 @@ export function getStatusFileType(
   activeFile: WorkspaceFile,
   isProjectsView: boolean,
   isAboutView: boolean,
-  isGitHubView: boolean,
 ) {
-  if (isGitHubView) {
-    return "GitHub View";
-  }
-
   if (isAboutView) {
     return "About View";
   }

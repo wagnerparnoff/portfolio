@@ -3,8 +3,7 @@ import type { ReactNode } from "react";
 type ActivityBarProps = {
   onFocusExplorer: () => void;
   onOpenSearch: () => void;
-  onOpenSource: () => void;
-  activeItem: "explorer" | "search" | "source";
+  activeItem: "explorer" | "search";
 };
 
 const activityItems = [
@@ -48,7 +47,6 @@ const activityItems = [
     ),
     title: "Search",
   },
-  { id: "source", label: "GT", title: "Source Control" },
 ];
 
 type ActivityItem = {
@@ -57,7 +55,7 @@ type ActivityItem = {
   title: string;
 };
 
-export function ActivityBar({ onFocusExplorer, onOpenSearch, onOpenSource, activeItem }: ActivityBarProps) {
+export function ActivityBar({ onFocusExplorer, onOpenSearch, activeItem }: ActivityBarProps) {
   return (
     <aside className="activity-bar" aria-label="Activity bar">
       {activityItems.map((item: ActivityItem) => (
@@ -70,9 +68,7 @@ export function ActivityBar({ onFocusExplorer, onOpenSearch, onOpenSource, activ
               ? onFocusExplorer
               : item.id === "search"
                 ? onOpenSearch
-                : item.id === "source"
-                  ? onOpenSource
-                  : undefined
+                : undefined
           }
           type="button"
         >

@@ -1,24 +1,14 @@
-import type { ProjectFilter, WorkspaceNode } from "@/lib/workspace-data";
+import type { GitHubProjectFilter } from "@/lib/github-project-types";
+import type { WorkspaceNode } from "@/lib/workspace-data";
 
 type SidebarProps = {
   collapsed: boolean;
-  isGitHubView: boolean;
   isProjectsView: boolean;
   selectedNodeId: string;
   folders: Record<string, boolean>;
   projectFilters: string[];
-  githubActivity: {
-    metrics: Array<{
-      label: string;
-      value: string;
-    }>;
-    repositories: Array<{
-      name: string;
-      updatedAt: string;
-    }>;
-  };
   tree: WorkspaceNode[];
-  filters: ProjectFilter[];
+  filters: GitHubProjectFilter[];
   onOpenFile: (fileId: string) => void;
   onToggleFolder: (folderName: string) => void;
   onToggleWorkspace: () => void;
@@ -95,12 +85,10 @@ function TreeBranch({
 
 export function Sidebar({
   collapsed,
-  isGitHubView,
   isProjectsView,
   selectedNodeId,
   folders,
   projectFilters,
-  githubActivity,
   tree,
   filters,
   onOpenFile,
@@ -109,36 +97,6 @@ export function Sidebar({
   onToggleProjectFilter,
   workspaceExpanded,
 }: SidebarProps) {
-  if (isGitHubView) {
-    return (
-      <aside className={`sidebar ${collapsed ? "is-collapsed" : ""}`}>
-        <div className="sidebar-header">
-          <span className="sidebar-title">GITHUB</span>
-          <span className="sidebar-action">activity</span>
-        </div>
-
-        <div className="workspace-section">
-          {githubActivity.metrics.map((metric) => (
-            <div className="shortcut-row" key={metric.label}>
-              <span>{metric.value}</span>
-              <span>{metric.label}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="sidebar-footer">
-          <div className="sidebar-footer-title">RECENT REPOS</div>
-          {githubActivity.repositories.slice(0, 4).map((repo) => (
-            <div className="shortcut-row" key={repo.name}>
-              <span>{repo.updatedAt.slice(5)}</span>
-              <span>{repo.name}</span>
-            </div>
-          ))}
-        </div>
-      </aside>
-    );
-  }
-
   if (isProjectsView) {
     return (
       <aside className={`sidebar ${collapsed ? "is-collapsed" : ""}`}>
@@ -158,23 +116,13 @@ export function Sidebar({
                     type="button"
                   >
                     <span className="projects-filter-box">{isActive ? "v" : ""}</span>
-                    <span className="projects-filter-icon">{filter.icon}</span>
+                    <span className="projects-filter-icon">{filter.label.slice(0, 1)}</span>
                     <span>{filter.label}</span>
+                    <span className="projects-filter-count">{filter.count}</span>
                   </button>
                 );
               })}
             </div>
-          </div>
-        </div>
-        <div className="sidebar-footer">
-          <div className="sidebar-footer-title">find me in:</div>
-          <div className="shortcut-row">
-            <span>IN</span>
-            <span>linkedin</span>
-          </div>
-          <div className="shortcut-row">
-            <span>GH</span>
-            <span>github</span>
           </div>
         </div>
       </aside>

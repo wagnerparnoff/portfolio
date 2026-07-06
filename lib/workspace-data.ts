@@ -198,7 +198,7 @@ Esc ............. Fecha Quick Open`,
 
 
 export const tabPresentation: Record<string, string> = {
-  "about.md": "_hello",
+  "hello.md": "_hello",
   "experience.ts": "_about-me",
   "projects.json": "_projects",
   "contact.sh": "_contact-me",

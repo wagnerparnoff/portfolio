@@ -43,7 +43,7 @@ const LANGUAGE_PRIORITY = [
 ];
 
 function resolveUsername() {
-  return process.env.USERNAME?.trim() || FALLBACK_USERNAME;
+  return process.env.G_USERNAME?.trim() || FALLBACK_USERNAME;
 }
 
 function getTone(language: string | null): GitHubProjectTone {
@@ -256,7 +256,7 @@ function getHeaders(token: string) {
 }
 
 export async function getGitHubProjects(): Promise<GitHubProjectsResponse> {
-  const token = process.env.TOKEN?.trim();
+  const token = process.env.G_TOKEN?.trim();
   const username = resolveUsername();
 
   if (!token) {
